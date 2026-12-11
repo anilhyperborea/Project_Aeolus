@@ -29,6 +29,25 @@ API_KEY = get_api_key()
 DEMO = os.getenv("DIONYSUS_DEMO") == "1" or not API_KEY
 
 st.set_page_config(page_title="Dionysus | Skybeat", page_icon="🎵", layout="centered")
+# Black & white theme (colours, fonts, light/dark: .streamlit/config.toml; Streamlit's menu, top
+# right, switches Light / Dark / System). The HTML below only inherits the theme's text colour and
+# uses see-through greys, so it reads in both modes. Emoji are shown in grey.
+st.html("""<style>
+h1, h2, h3, [data-testid="stAlert"], [data-testid="stMetricValue"], [data-testid="stMarkdownContainer"],
+[data-testid="stLinkButton"] { filter: grayscale(1); }
+[data-testid="stMetricLabel"] p, [data-testid="stWidgetLabel"] p {
+  font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; }
+[data-testid="stAlertContentError"] { font-weight: 600; }
+.track-card { padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(128,128,128,.35);
+  background: rgba(128,128,128,.07); margin-bottom: 10px; }
+.track-card__mood { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: .75; }
+.track-card__song { font-size: 20px; font-weight: 700; margin: 4px 0; }
+.track-card__by { font-size: 14px; opacity: .7; }
+</style>""")
+# Primary button: inverted colours (Streamlit keeps its label white, which vanishes on the white dark-mode fill)
+_label_color = "#000000" if st.context.theme.type == "dark" else "#ffffff"
+st.html(f"<style>[data-testid='stBaseButton-primary'], [data-testid='stBaseButton-primary'] p "
+        f"{{ color: {_label_color} !important; }}</style>")
 
 MAJOR_CITIES = [
     "Istanbul", "Izmir", "Ankara", "London", "New York", "Tokyo", "Paris", "Berlin",
@@ -54,9 +73,9 @@ def cached_weather(city: str, demo: bool):
 st.markdown(
     """
     <div style='text-align: center; padding-top: 10px; padding-bottom: 20px;'>
-        <h1 style='font-size: 70px; font-weight: 800; letter-spacing: 4px; color: #FF4B4B; margin-bottom: 0; text-shadow: 2px 2px 8px rgba(0,0,0,0.3);'>DIONYSUS</h1>
-        <h2 style='font-size: 30px; font-weight: 300; letter-spacing: 8px; color: #E0E0E0; margin-top: -10px; text-transform: uppercase;'>SKYBEAT</h2>
-        <div style="width: 50px; height: 3px; background-color: #FF4B4B; margin: 10px auto;"></div>
+        <h1 style='font-size: clamp(40px, 13vw, 70px); font-weight: 700; letter-spacing: 4px; color: inherit; margin-bottom: 0;'>DIONYSUS</h1>
+        <h2 style='font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 400; letter-spacing: 8px; color: inherit; opacity: .7; margin-top: -10px; text-transform: uppercase;'>SKYBEAT</h2>
+        <div style="width: 50px; height: 2px; background-color: currentColor; margin: 10px auto;"></div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -66,10 +85,10 @@ st.markdown(
 def track_card(track) -> str:
     e = html.escape
     return f"""
-    <div style="background-color:#1E1E1E;padding:16px 20px;border-radius:10px;border:1px solid #333;margin-bottom:10px;">
-        <div style="color:#FF4B4B;font-size:12px;letter-spacing:2px;text-transform:uppercase;">{e(track.mood)}</div>
-        <div style="font-size:20px;font-weight:bold;margin:4px 0;color:#F5F5F5;">{e(track.song)}</div>
-        <div style="color:gray;font-size:14px;">by {e(track.artist)} • {e(track.genre)}</div>
+    <div class="track-card">
+        <div class="track-card__mood">{e(track.mood)}</div>
+        <div class="track-card__song">{e(track.song)}</div>
+        <div class="track-card__by">by {e(track.artist)} • {e(track.genre)}</div>
     </div>"""
 
 
